@@ -1,0 +1,235 @@
+#include <iostream>
+#include <vector>
+#include <string>
+using namespace std;
+
+// ===== ROOM CLASS =====
+class Room {
+public:
+    int roomNumber;
+    string type;
+    float price;
+    bool isBooked;
+
+    string customerName;
+    int days;
+};
+
+// Global room list
+vector<Room> rooms;
+
+// ===== ADMIN LOGIN =====
+bool adminLogin() {
+    string user, pass;
+
+    cout << "\n===== ADMIN LOGIN =====\n";
+    cout << "Username: ";
+    cin >> user;
+    cout << "Password: ";
+    cin >> pass;
+
+    if (user == "aman123" && pass == "aman2007") {
+        cout << "Login Successful!\n";
+        return true;
+    } else {
+        cout << "Invalid Login!\n";
+        return false;
+    }
+}
+
+// ===== ADD ROOM =====
+void addRoom() {
+    Room r;
+
+    cout << "\n===== ADD ROOM =====\n";
+    cout << "Enter Room Number: ";
+    cin >> r.roomNumber;
+
+    cout << "Enter Room Type (Single/Double/Deluxe): ";
+    cin >> r.type;
+
+    cout << "Enter Price: ";
+    cin >> r.price;
+
+    r.isBooked = false;
+
+    rooms.push_back(r);
+
+    cout << "Room Added Successfully!\n";
+}
+
+// ===== VIEW ROOMS =====
+void viewRooms() {
+    cout << "\n===== ALL ROOMS =====\n";
+
+    if (rooms.empty()) {
+        cout << "No rooms available.\n";
+        return;
+    }
+
+    for (auto r : rooms) {
+        cout << "Room No: " << r.roomNumber
+             << " | Type: " << r.type
+             << " | Price: " << r.price
+             << " | Status: " << (r.isBooked ? "Booked" : "Available")
+             << endl;
+    }
+}
+
+// ===== VIEW AVAILABLE ROOMS =====
+void viewAvailableRooms() {
+    cout << "\n===== AVAILABLE ROOMS =====\n";
+
+    for (auto r : rooms) {
+        if (!r.isBooked) {
+            cout << "Room No: " << r.roomNumber
+                 << " | Type: " << r.type
+                 << " | Price: " << r.price << endl;
+        }
+    }
+}
+
+// ===== BOOK ROOM =====
+void bookRoom() {
+    int roomNo;
+    cout << "\nEnter Room Number to Book: ";
+    cin >> roomNo;
+
+    for (int i = 0; i < rooms.size(); i++) {
+        if (rooms[i].roomNumber == roomNo && !rooms[i].isBooked) {
+
+            cout << "Enter Customer Name: ";
+            cin >> rooms[i].customerName;
+
+            cout << "Enter Days: ";
+            cin >> rooms[i].days;
+
+            rooms[i].isBooked = true;
+
+            cout << "Room Booked Successfully!\n";
+            return;
+        }
+    }
+
+    cout << "Room not available!\n";
+}
+
+// ===== CHECKOUT =====
+void checkout() {
+    int roomNo;
+    cout << "\nEnter Room Number: ";
+    cin >> roomNo;
+
+    for (int i = 0; i < rooms.size(); i++) {
+        if (rooms[i].roomNumber == roomNo && rooms[i].isBooked) {
+
+            float bill = rooms[i].price * rooms[i].days;
+
+            cout << "\nCustomer: " << rooms[i].customerName << endl;
+            cout << "Total Bill: ₹" << bill << endl;
+
+            rooms[i].isBooked = false;
+
+            cout << "Checkout Successful!\n";
+            return;
+        }
+    }
+
+    cout << "Invalid Room Number!\n";
+}
+
+// ===== ADMIN PANEL =====
+void adminPanel() {
+    int choice;
+
+    do {
+        cout << "\n===== ADMIN PANEL =====\n";
+        cout << "1. Add Room\n";
+        cout << "2. View All Rooms\n";
+        cout << "3. Logout\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch(choice) {
+            case 1:
+                addRoom();
+                break;
+            case 2:
+                viewRooms();
+                break;
+            case 3:
+                cout << "Logging out...\n";
+                break;
+            default:
+                cout << "Invalid choice!\n";
+        }
+
+    } while(choice != 3);
+}
+
+// ===== CUSTOMER MENU =====
+void customerMenu() {
+    int choice;
+
+    do {
+        cout << "\n===== CUSTOMER MENU =====\n";
+        cout << "1. View Available Rooms\n";
+        cout << "2. Book Room\n";
+        cout << "3. Checkout\n";
+        cout << "4. Back\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch(choice) {
+            case 1:
+                viewAvailableRooms();
+                break;
+            case 2:
+                bookRoom();
+                break;
+            case 3:
+                checkout();
+                break;
+            case 4:
+                cout << "Going back...\n";
+                break;
+            default:
+                cout << "Invalid choice!\n";
+        }
+
+    } while(choice != 4);
+}
+
+// ===== MAIN =====
+int main() {
+    int choice;
+
+    while (true) {
+        cout << "\n=====================================\n";
+        cout << "     HOTEL MANAGEMENT SYSTEM\n";
+        cout << "=====================================\n";
+        cout << "1. Admin Login\n";
+        cout << "2. Customer Menu\n";
+        cout << "3. Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch(choice) {
+            case 1:
+                if (adminLogin()) {
+                    adminPanel();
+                }
+                break;
+            case 2:
+                customerMenu();
+                break;
+            case 3:
+                cout << "Thank you!\n";
+                return 0;
+            default:
+                cout << "Invalid choice!\n";
+        }
+    }
+
+    return 0;
+}
