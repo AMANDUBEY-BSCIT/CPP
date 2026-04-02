@@ -1,0 +1,279 @@
+#include <iostream>
+#include <vector>
+#include <string>
+using namespace std;
+
+// ===== SAFE INPUT FUNCTIONS =====
+long long getLongInput(string message) {
+    string input;
+    long long value;
+
+    while (true) {
+        cout << message;
+        getline(cin, input);
+
+        try {
+            value = stoll(input);
+            return value;
+        } catch (...) {
+            cout << "Invalid number! Try again.\n";
+        }
+    }
+}
+
+int getIntInput(string message) {
+    string input;
+    int value;
+
+    while (true) {
+        cout << message;
+        getline(cin, input);
+
+        try {
+            value = stoi(input);
+            return value;
+        } catch (...) {
+            cout << "Invalid input! Enter number.\n";
+        }
+    }
+}
+
+float getFloatInput(string message) {
+    string input;
+    float value;
+
+    while (true) {
+        cout << message;
+        getline(cin, input);
+
+        try {
+            value = stof(input);
+            return value;
+        } catch (...) {
+            cout << "Invalid amount! Try again.\n";
+        }
+    }
+}
+
+// ===== ACCOUNT CLASS =====
+class Account {
+public:
+    string name;
+    long long accountNumber;
+    string password;
+    float balance;
+    vector<string> history;  // Transaction history
+};
+
+vector<Account> accounts;
+
+// ===== REGISTER =====
+void registerUser() {
+    Account acc;
+
+    cout << "\n========== CREATE ACCOUNT ==========\n";
+
+    cout << "Enter Name: ";
+    getline(cin, acc.name);
+
+    acc.accountNumber = getLongInput("Enter Account Number: ");
+
+    cout << "Enter Password: ";
+    getline(cin, acc.password);
+
+    acc.balance = getFloatInput("Enter Initial Deposit: ");
+
+    accounts.push_back(acc);
+
+    cout << "\nAccount Created Successfully!\n";
+}
+
+// ===== LOGIN =====
+int loginUser() {
+    long long accNo;
+    string pass;
+
+    cout << "\n============= LOGIN =============\n";
+
+    accNo = getLongInput("Enter Account Number: ");
+
+    cout << "Enter Password: ";
+    getline(cin, pass);
+
+    for (int i = 0; i < accounts.size(); i++) {
+        if (accounts[i].accountNumber == accNo && accounts[i].password == pass) {
+            cout << "\nLogin Successful!\n";
+            return i;
+        }
+    }
+
+    cout << "\nInvalid Account Number or Password!\n";
+    return -1;
+}
+
+// ===== DEPOSIT =====
+void deposit(int index) {
+    float amount = getFloatInput("Enter amount to deposit: ");
+    accounts[index].balance += amount;
+
+    accounts[index].history.push_back("Deposited: " + to_string(amount));
+
+    cout << "Deposit Successful!\n";
+}
+
+// ===== WITHDRAW =====
+void withdraw(int index) {
+    float amount = getFloatInput("Enter amount to withdraw: ");
+
+    if (amount > accounts[index].balance) {
+        cout << "Insufficient Balance!\n";
+    } else {
+        accounts[index].balance -= amount;
+        accounts[index].history.push_back("Withdrawn: " + to_string(amount));
+        cout << "Withdrawal Successful!\n";
+    }
+}
+
+// ===== BALANCE =====
+void checkBalance(int index) {
+    cout << "Current Balance: ₹" << accounts[index].balance << endl;
+}
+
+// ===== TRANSFER =====
+void transferMoney(int index) {
+    long long receiverAcc = getLongInput("Enter Receiver Account Number: ");
+    float amount = getFloatInput("Enter amount to transfer: ");
+
+    int receiverIndex = -1;
+
+    for (int i = 0; i < accounts.size(); i++) {
+        if (accounts[i].accountNumber == receiverAcc) {
+            receiverIndex = i;
+            break;
+        }
+    }
+
+    if (receiverIndex == -1) {
+        cout << "Receiver not found!\n";
+        return;
+    }
+
+    if (amount > accounts[index].balance) {
+        cout << "Insufficient Balance!\n";
+        return;
+    }
+
+    accounts[index].balance -= amount;
+    accounts[receiverIndex].balance += amount;
+
+    accounts[index].history.push_back("Transferred: " + to_string(amount));
+    accounts[receiverIndex].history.push_back("Received: " + to_string(amount));
+
+    cout << "Transfer Successful!\n";
+}
+
+// ===== ACCOUNT DETAILS =====
+void viewDetails(int index) {
+    cout << "\n====== ACCOUNT DETAILS ======\n";
+    cout << "Name: " << accounts[index].name << endl;
+    cout << "Account No: " << accounts[index].accountNumber << endl;
+    cout << "Balance: ₹" << accounts[index].balance << endl;
+}
+
+// ===== TRANSACTION HISTORY =====
+void showHistory(int index) {
+    cout << "\n====== TRANSACTION HISTORY ======\n";
+
+    if (accounts[index].history.empty()) {
+        cout << "No transactions yet.\n";
+        return;
+    }
+
+    for (string h : accounts[index].history) {
+        cout << h << endl;
+    }
+}
+
+// ===== USER MENU =====
+void userMenu(int index) {
+    int choice;
+
+    do {
+        cout << "\n========== MAIN MENU ==========\n";
+        cout << "1. Deposit\n";
+        cout << "2. Withdraw\n";
+        cout << "3. Check Balance\n";
+        cout << "4. Transfer Money\n";
+        cout << "5. View Account Details\n";
+        cout << "6. Transaction History\n";
+        cout << "7. Logout\n";
+
+        choice = getIntInput("Enter choice: ");
+
+        switch(choice) {
+            case 1:
+                deposit(index);
+                break;
+            case 2:
+                withdraw(index);
+                break;
+            case 3:
+                checkBalance(index);
+                break;
+            case 4:
+                transferMoney(index);
+                break;
+            case 5:
+                viewDetails(index);
+                break;
+            case 6:
+                showHistory(index);
+                break;
+            case 7:
+                cout << "Logging out...\n";
+                break;
+            default:
+                cout << "Invalid choice!\n";
+        }
+
+    } while(choice != 7);
+}
+
+// ===== MAIN =====
+int main() {
+    int choice;
+
+    while (true) {
+        cout << "\n=====================================\n";
+        cout << "        BANKING SYSTEM\n";
+        cout << "=====================================\n";
+        cout << "1. Login\n";
+        cout << "2. Register\n";
+        cout << "3. Exit\n";
+
+        choice = getIntInput("Enter your choice: ");
+
+        switch(choice) {
+            case 1: {
+                int userIndex = loginUser();
+                if (userIndex != -1) {
+                    userMenu(userIndex);
+                }
+                break;
+            }
+
+            case 2:
+                registerUser();
+                break;
+
+            case 3:
+                cout << "\nThank you for using Banking System!\n";
+                return 0;
+
+            default:
+                cout << "\nInvalid choice!\n";
+        }
+    }
+
+    return 0;
+}
