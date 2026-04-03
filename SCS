@@ -1,0 +1,165 @@
+#include <iostream>
+using namespace std;
+
+struct Product {
+    int id;
+    string name;
+    int quantity;
+    float price;
+};
+
+Product p[100];
+int count = 0;
+
+// Safe integer input
+int getIntInput(string message) {
+    int value;
+    while (true) {
+        cout << message;
+        cin >> value;
+
+        if (cin.fail()) {
+            cout << "❌ Invalid input! Enter numbers only.\n";
+            cin.clear();
+            cin.ignore(1000, '\n');
+        } else {
+            return value;
+        }
+    }
+}
+
+// Safe float input
+float getFloatInput(string message) {
+    float value;
+    while (true) {
+        cout << message;
+        cin >> value;
+
+        if (cin.fail()) {
+            cout << "❌ Invalid input! Enter numbers only.\n";
+            cin.clear();
+            cin.ignore(1000, '\n');
+        } else {
+            return value;
+        }
+    }
+}
+
+// Add Product
+void addProduct() {
+    p[count].id = getIntInput("\nEnter Product ID: ");
+
+    cin.ignore();
+    cout << "Enter Product Name: ";
+    getline(cin, p[count].name);
+
+    p[count].quantity = getIntInput("Enter Quantity: ");
+    p[count].price = getFloatInput("Enter Price: ");
+
+    count++;
+    cout << "✅ Product Added Successfully!\n";
+}
+
+// View Products
+void viewProducts() {
+    if (count == 0) {
+        cout << "\nNo products available.\n";
+        return;
+    }
+
+    cout << "\nID\tName\tQty\tPrice\n";
+    cout << "----------------------------------\n";
+
+    for (int i = 0; i < count; i++) {
+        cout << p[i].id << "\t"
+             << p[i].name << "\t"
+             << p[i].quantity << "\t"
+             << p[i].price << endl;
+    }
+}
+
+// Search Product
+void searchProduct() {
+    int id = getIntInput("\nEnter Product ID to search: ");
+    bool found = false;
+
+    for (int i = 0; i < count; i++) {
+        if (p[i].id == id) {
+            cout << "\nProduct Found!\n";
+            cout << "Name: " << p[i].name << endl;
+            cout << "Quantity: " << p[i].quantity << endl;
+            cout << "Price: " << p[i].price << endl;
+            found = true;
+            break;
+        }
+    }
+
+    if (!found) {
+        cout << "❌ Product Not Found!\n";
+    }
+}
+
+// Update Product
+void updateProduct() {
+    int id = getIntInput("\nEnter Product ID to update: ");
+
+    for (int i = 0; i < count; i++) {
+        if (p[i].id == id) {
+            p[i].quantity = getIntInput("Enter New Quantity: ");
+            p[i].price = getFloatInput("Enter New Price: ");
+
+            cout << "✅ Product Updated!\n";
+            return;
+        }
+    }
+
+    cout << "❌ Product Not Found!\n";
+}
+
+// Delete Product
+void deleteProduct() {
+    int id = getIntInput("\nEnter Product ID to delete: ");
+
+    for (int i = 0; i < count; i++) {
+        if (p[i].id == id) {
+            for (int j = i; j < count - 1; j++) {
+                p[j] = p[j + 1];
+            }
+            count--;
+            cout << "✅ Product Deleted!\n";
+            return;
+        }
+    }
+
+    cout << "❌ Product Not Found!\n";
+}
+
+// Main Function
+int main() {
+    int choice;
+
+    do {
+        cout << "\n===== Stock Control System =====\n";
+        cout << "1. Add Product\n";
+        cout << "2. View Products\n";
+        cout << "3. Search Product\n";
+        cout << "4. Update Product\n";
+        cout << "5. Delete Product\n";
+        cout << "6. Exit\n";
+
+        choice = getIntInput("Enter your choice: ");
+
+        switch (choice) {
+            case 1: addProduct(); break;
+            case 2: viewProducts(); break;
+            case 3: searchProduct(); break;
+            case 4: updateProduct(); break;
+            case 5: deleteProduct(); break;
+            case 6: cout << "👋 Goodbye!\n"; break;
+            default: cout << "❌ Invalid choice!\n";
+        }
+
+    } while (choice != 6);
+
+    return 0;
+}
