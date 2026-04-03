@@ -1,0 +1,233 @@
+#include <iostream>
+using namespace std;
+
+struct Student {
+    int roll;
+    string name;
+    int m1, m2, m3;
+};
+
+Student s[100];
+int count = 0;
+
+// Safe input
+int getInt(string msg) {
+    int val;
+    while (true) {
+        cout << msg;
+        cin >> val;
+
+        if (cin.fail()) {
+            cout << "❌ Invalid input!\n";
+            cin.clear();
+            cin.ignore(1000, '\n');
+        } else return val;
+    }
+}
+
+// Calculate percentage
+float getPercent(int i) {
+    return (s[i].m1 + s[i].m2 + s[i].m3) / 3.0;
+}
+
+// Grade
+string getGrade(int i) {
+    float p = getPercent(i);
+
+    if (s[i].m1 < 35 || s[i].m2 < 35 || s[i].m3 < 35)
+        return "Fail";
+    else if (p >= 75)
+        return "A";
+    else if (p >= 60)
+        return "B";
+    else if (p >= 50)
+        return "C";
+    else
+        return "D";
+}
+
+// Add Student
+void addStudent() {
+    s[count].roll = getInt("\nEnter Roll No: ");
+
+    cin.ignore();
+    cout << "Enter Name: ";
+    getline(cin, s[count].name);
+
+    s[count].m1 = getInt("Maths: ");
+    s[count].m2 = getInt("Physics: ");
+    s[count].m3 = getInt("Chemistry: ");
+
+    count++;
+    cout << "✅ Added!\n";
+}
+
+// View Students
+void viewStudents() {
+    cout << "\nRoll\tName\t%\tGrade\n";
+    for (int i = 0; i < count; i++) {
+        cout << s[i].roll << "\t"
+             << s[i].name << "\t"
+             << getPercent(i) << "\t"
+             << getGrade(i) << endl;
+    }
+}
+
+// Search by Roll
+void searchRoll() {
+    int roll = getInt("\nEnter Roll: ");
+    for (int i = 0; i < count; i++) {
+        if (s[i].roll == roll) {
+            cout << "Found: " << s[i].name << endl;
+            return;
+        }
+    }
+    cout << "❌ Not found!\n";
+}
+
+// Search by Name
+void searchName() {
+    string name;
+    cin.ignore();
+    cout << "Enter Name to search: ";
+    getline(cin, name);
+
+    bool found = false;
+
+    for (int i = 0; i < count; i++) {
+        // substring check
+        if (s[i].name.find(name) != string::npos) {
+            cout << "\nMatch Found!\n";
+            cout << "Roll: " << s[i].roll << endl;
+            cout << "Name: " << s[i].name << endl;
+            cout << "Percentage: " << getPercent(i) << endl;
+            cout << "Grade: " << getGrade(i) << endl;
+
+            found = true;
+        }
+    }
+
+    if (!found) {
+        cout << "❌ No matching student found!\n";
+    }
+}
+
+// Report Card
+void reportCard() {
+    int roll = getInt("\nEnter Roll: ");
+
+    for (int i = 0; i < count; i++) {
+        if (s[i].roll == roll) {
+            cout << "\n===== REPORT =====\n";
+            cout << "Name: " << s[i].name << endl;
+            cout << "Math: " << s[i].m1 << endl;
+            cout << "Physics: " << s[i].m2 << endl;
+            cout << "Chemistry: " << s[i].m3 << endl;
+            cout << "Total: " << s[i].m1 + s[i].m2 + s[i].m3 << endl;
+            cout << "Percentage: " << getPercent(i) << endl;
+            cout << "Grade: " << getGrade(i) << endl;
+            cout << "==================\n";
+            return;
+        }
+    }
+    cout << "❌ Not found!\n";
+}
+
+// Class Average
+void classAverage() {
+    float sum = 0;
+    for (int i = 0; i < count; i++) {
+        sum += getPercent(i);
+    }
+    cout << "Class Average: " << sum / count << "%" << endl;
+}
+
+// Topper
+void topper() {
+    int top = 0;
+    for (int i = 1; i < count; i++) {
+        if (getPercent(i) > getPercent(top)) {
+            top = i;
+        }
+    }
+
+    cout << "🏆 Topper: " << s[top].name
+         << " (" << getPercent(top) << "%)\n";
+}
+
+// Fail Students
+void failList() {
+    bool found = false;
+
+    cout << "\nFail Students:\n";
+
+    for (int i = 0; i < count; i++) {
+        if (getGrade(i) == "Fail") {
+            cout << s[i].name << endl;
+            found = true;
+        }
+    }
+
+    if (!found) {
+        cout << "✅ No student failed!\n";
+    }
+}
+
+// Grade Summary
+void gradeSummary() {
+    int A=0,B=0,C=0,D=0,F=0;
+
+    for (int i = 0; i < count; i++) {
+        string g = getGrade(i);
+        if (g == "A") A++;
+        else if (g == "B") B++;
+        else if (g == "C") C++;
+        else if (g == "D") D++;
+        else F++;
+    }
+
+    cout << "\nGrade Summary:\n";
+    cout << "A: " << A << endl;
+    cout << "B: " << B << endl;
+    cout << "C: " << C << endl;
+    cout << "D: " << D << endl;
+    cout << "Fail: " << F << endl;
+}
+
+// Main
+int main() {
+    int ch;
+
+    do {
+        cout << "\n===== STUDENT RESULT SYSTEM =====\n";
+        cout << "1. Add Student\n";
+        cout << "2. View Students\n";
+        cout << "3. Search by Roll\n";
+        cout << "4. Search by Name\n";
+        cout << "5. Report Card\n";
+        cout << "6. Class Average\n";
+        cout << "7. Topper\n";
+        cout << "8. Fail Students\n";
+        cout << "9. Grade Summary\n";
+        cout << "10. Exit\n";
+
+        ch = getInt("Enter choice: ");
+
+        switch (ch) {
+            case 1: addStudent(); break;
+            case 2: viewStudents(); break;
+            case 3: searchRoll(); break;
+            case 4: searchName(); break;
+            case 5: reportCard(); break;
+            case 6: classAverage(); break;
+            case 7: topper(); break;
+            case 8: failList(); break;
+            case 9: gradeSummary(); break;
+            case 10: cout << "👋 Bye!\n"; break;
+            default: cout << "❌ Invalid!\n";
+        }
+
+    } while (ch != 10);
+
+    return 0;
+}
