@@ -1,0 +1,195 @@
+#include <iostream>
+using namespace std;
+
+struct Car {
+    int id;
+    string name;
+    float price;
+    bool rented;
+    string customer;
+    int days;
+};
+
+Car cars[100];
+int count = 0;
+float totalEarnings = 0;
+
+// Input functions
+int getInt(string msg) {
+    int val;
+    while (true) {
+        cout << msg;
+        cin >> val;
+
+        if (cin.fail()) {
+            cout << "❌ Invalid input!\n";
+            cin.clear();
+            cin.ignore(1000, '\n');
+        } else return val;
+    }
+}
+
+float getFloat(string msg) {
+    float val;
+    while (true) {
+        cout << msg;
+        cin >> val;
+
+        if (cin.fail()) {
+            cout << "❌ Invalid input!\n";
+            cin.clear();
+            cin.ignore(1000, '\n');
+        } else return val;
+    }
+}
+
+// Add Car
+void addCar() {
+    cars[count].id = getInt("\nEnter Car ID: ");
+
+    cin.ignore();
+    cout << "Enter Car Name: ";
+    getline(cin, cars[count].name);
+
+    cars[count].price = getFloat("Enter Price per day: ");
+    cars[count].rented = false;
+
+    count++;
+    cout << "✅ Car Added!\n";
+}
+
+// View Cars
+void viewCars() {
+    cout << "\nID\tName\tPrice\tStatus\n";
+    for (int i = 0; i < count; i++) {
+        cout << cars[i].id << "\t"
+             << cars[i].name << "\t"
+             << cars[i].price << "\t"
+             << (cars[i].rented ? "Rented" : "Available") << endl;
+    }
+}
+
+// View Available Cars
+void availableCars() {
+    cout << "\nAvailable Cars:\n";
+    for (int i = 0; i < count; i++) {
+        if (!cars[i].rented) {
+            cout << cars[i].id << " - " << cars[i].name << endl;
+        }
+    }
+}
+
+// Search Car
+void searchCar() {
+    int id = getInt("\nEnter Car ID to search: ");
+    for (int i = 0; i < count; i++) {
+        if (cars[i].id == id) {
+            cout << "Car Found: " << cars[i].name << endl;
+            return;
+        }
+    }
+    cout << "❌ Car not found!\n";
+}
+
+// Rent Car
+void rentCar() {
+    int id = getInt("\nEnter Car ID: ");
+
+    for (int i = 0; i < count; i++) {
+        if (cars[i].id == id) {
+
+            if (cars[i].rented) {
+                cout << "❌ Already rented!\n";
+                return;
+            }
+
+            cin.ignore();
+            cout << "Enter Customer Name: ";
+            getline(cin, cars[i].customer);
+
+            cars[i].days = getInt("Enter Days: ");
+
+            float total = cars[i].days * cars[i].price;
+            totalEarnings += total;
+
+            cout << "\n====== BILL ======\n";
+            cout << "Customer: " << cars[i].customer << endl;
+            cout << "Car: " << cars[i].name << endl;
+            cout << "Days: " << cars[i].days << endl;
+            cout << "Total: " << total << endl;
+            cout << "==================\n";
+
+            cars[i].rented = true;
+            return;
+        }
+    }
+
+    cout << "❌ Car not found!\n";
+}
+
+// Return Car
+void returnCar() {
+    int id = getInt("\nEnter Car ID: ");
+
+    for (int i = 0; i < count; i++) {
+        if (cars[i].id == id) {
+
+            if (!cars[i].rented) {
+                cout << "❌ Not rented!\n";
+                return;
+            }
+
+            int late = getInt("Enter late days: ");
+            int fine = late * 500;
+
+            totalEarnings += fine;
+
+            cout << "Late Fine: " << fine << endl;
+
+            cars[i].rented = false;
+            cout << "✅ Returned!\n";
+            return;
+        }
+    }
+
+    cout << "❌ Car not found!\n";
+}
+
+// Show Earnings
+void showEarnings() {
+    cout << "\n💸 Total Earnings: " << totalEarnings << endl;
+}
+
+// Main
+int main() {
+    int choice;
+
+    do {
+        cout << "\n===== CAR RENTAL SYSTEM =====\n";
+        cout << "1. Add Car\n";
+        cout << "2. View Cars\n";
+        cout << "3. Rent Car\n";
+        cout << "4. Return Car\n";
+        cout << "5. Search Car\n";
+        cout << "6. Available Cars\n";
+        cout << "7. Total Earnings\n";
+        cout << "8. Exit\n";
+
+        choice = getInt("Enter choice: ");
+
+        switch (choice) {
+            case 1: addCar(); break;
+            case 2: viewCars(); break;
+            case 3: rentCar(); break;
+            case 4: returnCar(); break;
+            case 5: searchCar(); break;
+            case 6: availableCars(); break;
+            case 7: showEarnings(); break;
+            case 8: cout << "👋 Bye!\n"; break;
+            default: cout << "❌ Invalid!\n";
+        }
+
+    } while (choice != 8);
+
+    return 0;
+}
